@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -38,7 +39,8 @@ android {
 
 
 dependencies {
-    implementation("com.squareup.okhttp3:logging-interceptor:5.5.0")
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.logging.interceptor)
     implementation(libs.retrofit)
     implementation(libs.converter.gson.v300)
     implementation(libs.coil.compose.v330)

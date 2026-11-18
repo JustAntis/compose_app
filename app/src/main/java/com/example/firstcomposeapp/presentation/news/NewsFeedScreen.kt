@@ -35,7 +35,7 @@ import com.example.firstcomposeapp.domain.entities.FeedPost
 fun HomeScreen(
     viewModel: NewsFeedViewModel = hiltViewModel(),
     paddingValues: PaddingValues,
-    onCommentsClickListener: (FeedPost) -> Unit,
+    onCommentsClickListener: (Int) -> Unit,
     snackBarHostState: SnackbarHostState
 ) {
     val screenState = viewModel.screenState.collectAsState()
@@ -88,7 +88,7 @@ fun FeedPosts(
     viewModel: NewsFeedViewModel,
     paddingValues: PaddingValues,
     posts: List<FeedPost>,
-    onCommentsClickListener: (FeedPost) -> Unit,
+    onCommentsClickListener: (Int) -> Unit,
     nextDataIsLoading: Boolean
 ) {
     val listState = rememberLazyListState()
@@ -142,7 +142,7 @@ fun FeedPosts(
                         .fillMaxSize(),
                     feedPost = feedPost,
                     onCommentClickListener = {
-                        onCommentsClickListener(feedPost)
+                        onCommentsClickListener(feedPost.id)
                     },
                     onLikeClickListener = {
                         viewModel.onClickStatistic(feedPost = feedPost, item = it)

@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.firstcomposeapp.domain.entities.FeedPost
+import com.example.firstcomposeapp.navigation.routes.Favourite
+import com.example.firstcomposeapp.navigation.routes.HomeGraph
+import com.example.firstcomposeapp.navigation.routes.Profile
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
@@ -15,17 +17,17 @@ fun AppNavGraph(
     newsFeedScreenContent: @Composable () -> Unit,
     favouriteScreenContent: @Composable () -> Unit,
     profileScreenContent: @Composable () -> Unit,
-    commentsScreenContent: @Composable (FeedPost) -> Unit,
+    commentsScreenContent: @Composable (Int) -> Unit,
 ){
     NavHost(
         navController = navHostController,
-        startDestination = Screen.Home.route,
+        startDestination = HomeGraph,
     ) {
         homeScreenNavGraph(newsFeedScreenContent, commentsScreenContent)
-        composable(Screen.Favourite.route){
+        composable<Favourite>{
             favouriteScreenContent()
         }
-        composable(Screen.Profile.route){
+        composable<Profile>{
             profileScreenContent()
         }
     }

@@ -18,23 +18,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.example.firstcomposeapp.navigation.AppNavGraph
-import com.example.firstcomposeapp.navigation.rememberNavigationState
+import com.example.firstcomposeapp.navigation.routes.Comments
 import com.example.firstcomposeapp.presentation.comments.CommentsScreen
 import com.example.firstcomposeapp.presentation.news.HomeScreen
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun MainScreen() {
-    val navigationState = rememberNavigationState()
+    val navHostController = rememberNavController()
     val snackBarHostState = remember { SnackbarHostState() }
 
     Scaffold(
         bottomBar = {
             NavigationBar {
-                val navBackStackEntry by navigationState.navHostController.currentBackStackEntryAsState()
+                val navBackStackEntry by navHostController.currentBackStackEntryAsState()
 
                 val items = listOf(
                     NavigationItem.Home,
@@ -44,14 +47,20 @@ fun MainScreen() {
                 items.forEach { navigationItem ->
 
                     val selected = navBackStackEntry?.destination?.hierarchy?.any {
-                        it.route == navigationItem.screen.route
+                        it.hasRoute(navigationItem.route::class)
                     } ?: false
 
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
                             if(!selected) {
-                                navigationState.navigateTo(navigationItem.screen.route)
+                                navHostController.navigate(navigationItem.route){
+                                    popUpTo(navHostController.graph.findStartDestination().id){
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         },
                         icon = {
@@ -70,12 +79,12 @@ fun MainScreen() {
         }
     ) { paddingValues ->
         AppNavGraph(
-            navHostController = navigationState.navHostController,
+            navHostController = navHostController,
             newsFeedScreenContent = {
                 HomeScreen(
                     paddingValues = paddingValues,
                     onCommentsClickListener = {
-                        navigationState.navigateToComments(it)
+                        navHostController.navigate(Comments(it))
                     },
                     snackBarHostState = snackBarHostState
                 )
@@ -89,9 +98,9 @@ fun MainScreen() {
             commentsScreenContent = {feedPost ->
                 CommentsScreen(
                     onBackPressed = {
-                        navigationState.navHostController.popBackStack()
+                        navHostController.popBackStack()
                     },
-                    postId = feedPost.id
+                    postId = feedPost
                 )
             }
         )

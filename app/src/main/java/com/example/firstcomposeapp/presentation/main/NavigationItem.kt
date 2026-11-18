@@ -6,25 +6,24 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.firstcomposeapp.R
-import com.example.firstcomposeapp.navigation.Screen
 
 sealed class NavigationItem(
-    val screen: Screen,
+    val route: Any,
     val titleResId:Int,
     val icon: ImageVector
 ) {
     object Home: NavigationItem(
-        screen = Screen.Home,
+        route = com.example.firstcomposeapp.navigation.routes.HomeGraph,
         titleResId = R.string.home_nav,
         icon = Icons.Outlined.Home
     )
     object Favourite: NavigationItem(
-        Screen.Favourite,
+        route = com.example.firstcomposeapp.navigation.routes.Favourite,
         titleResId = R.string.favourite_nav,
         icon = Icons.Outlined.FavoriteBorder
     )
     object Profile: NavigationItem(
-        Screen.Profile,
+        route = com.example.firstcomposeapp.navigation.routes.Profile,
         titleResId = R.string.profile_nav,
         icon = Icons.Outlined.Person
     )

@@ -80,6 +80,9 @@ fun CommentsScreen(
                 items(currentState.comments, key = { it.id }) { comments ->
                     CommentItem(comments)
                 }
+                item {
+                    Spacer(modifier = Modifier.fillMaxWidth().padding(bottom = 72.dp))
+                }
             }
         }
     }
