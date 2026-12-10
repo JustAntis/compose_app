@@ -18,5 +18,6 @@ data class FeedPost(
         StatisticItem(StatisticType.COMMENTS, 43),
         StatisticItem(StatisticType.SHARES, 345),
         StatisticItem(StatisticType.LIKES, 541),
-    )
+    ),
+    val isLiked: Boolean
 ): Parcelable

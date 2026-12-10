@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.firstcomposeapp.navigation.AppNavGraph
 import com.example.firstcomposeapp.navigation.routes.Comments
 import com.example.firstcomposeapp.presentation.comments.CommentsScreen
+import com.example.firstcomposeapp.presentation.favourites.FavouritesScreen
 import com.example.firstcomposeapp.presentation.news.HomeScreen
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -93,7 +94,7 @@ fun MainScreen() {
                 TextCounter("Profile")
             },
             favouriteScreenContent = {
-                TextCounter("Favourite")
+                FavouritesScreen()
             },
             commentsScreenContent = {feedPost ->
                 CommentsScreen(

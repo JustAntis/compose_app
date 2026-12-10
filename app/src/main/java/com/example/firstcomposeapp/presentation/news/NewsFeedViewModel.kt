@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.firstcomposeapp.domain.entities.FeedPost
 import com.example.firstcomposeapp.domain.entities.StatisticItem
 import com.example.firstcomposeapp.domain.entities.StatisticType
+import com.example.firstcomposeapp.domain.usecases.ChangeFavouriteStatusUseCase
 import com.example.firstcomposeapp.domain.usecases.GetFeedPostsUseCase
 import com.example.firstcomposeapp.domain.usecases.LoadFeedPostsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +21,8 @@ import kotlin.coroutines.cancellation.CancellationException
 @HiltViewModel
 class NewsFeedViewModel @Inject constructor(
     private val getFeedPostsUseCase: GetFeedPostsUseCase,
-    private val loadFeedPostsUseCase: LoadFeedPostsUseCase
+    private val loadFeedPostsUseCase: LoadFeedPostsUseCase,
+    private val changeFavouriteStatusUseCase: ChangeFavouriteStatusUseCase
 ) : ViewModel() {
 
     private val feedPosts = getFeedPostsUseCase.invoke()
@@ -91,22 +93,12 @@ class NewsFeedViewModel @Inject constructor(
             StatisticType.VIEWS -> {}
             StatisticType.COMMENTS -> {}
             StatisticType.SHARES -> {}
-            StatisticType.LIKES -> updateCount(item = item, feedPost = feedPost)
-        }
-    }
-
-    private fun updateStats(feedPost: FeedPost, item: StatisticItem): List<StatisticItem> {
-        val oldStat = feedPost.statistics
-        val newStat = oldStat.toMutableList().apply {
-            replaceAll { oldItem ->
-                if (oldItem.type == item.type) {
-                    oldItem.copy(count = oldItem.count + 1)
-                } else {
-                    oldItem
+            StatisticType.LIKES -> {
+                viewModelScope.launch {
+                    changeFavouriteStatusUseCase(feedPost)
                 }
             }
         }
-        return newStat
     }
 
     fun delete(feedPost: FeedPost) {
@@ -117,18 +109,4 @@ class NewsFeedViewModel @Inject constructor(
         _screenState.value = NewsFeedScreenState.Posts(modifiedList)
     }
 
-    private fun updateCount(feedPost: FeedPost, item: StatisticItem) {
-        val currentState = screenState.value
-        if (currentState !is NewsFeedScreenState.Posts) return
-        val modifiedList = currentState.posts.toMutableList().apply {
-            replaceAll { oldFeedPost ->
-                if (oldFeedPost.id == feedPost.id) {
-                    oldFeedPost.copy(statistics = updateStats(feedPost = feedPost, item = item))
-                } else {
-                    oldFeedPost
-                }
-            }
-        }
-        _screenState.value = NewsFeedScreenState.Posts(modifiedList)
-    }
 }

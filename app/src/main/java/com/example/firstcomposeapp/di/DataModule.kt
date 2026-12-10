@@ -1,5 +1,9 @@
 package com.example.firstcomposeapp.di
 
+import android.content.Context
+import androidx.room.Room
+import com.example.firstcomposeapp.data.db.AppDatabase
+import com.example.firstcomposeapp.data.db.LemmyDao
 import com.example.firstcomposeapp.data.network.ApiService
 import com.example.firstcomposeapp.data.repository.LemmyRepositoryImpl
 import com.example.firstcomposeapp.domain.repositories.LemmyRepository
@@ -7,6 +11,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -49,5 +54,15 @@ interface DataModule {
                 .build()
                 .create()
         }
+
+        @Singleton
+        @Provides
+        fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase = Room.databaseBuilder(
+            context, AppDatabase::class.java, "app_db"
+        ).build()
+
+        @Provides
+        fun provideLemmyDao(db: AppDatabase): LemmyDao = db.lemmyDao()
+
     }
 }

@@ -12,18 +12,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddComment
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RemoveRedEye
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +69,8 @@ fun NewsCard(
                 onCommentClickListener = onCommentClickListener,
                 onLikeClickListener = onLikeClickListener,
                 onShareClickListener = onShareClickListener,
-                onViewsClickListener = onViewsClickListener
+                onViewsClickListener = onViewsClickListener,
+                isLiked = feedPost.isLiked
             )
         }
     }
@@ -78,7 +82,8 @@ private fun PostInfo(
     onLikeClickListener: (StatisticItem) -> Unit,
     onShareClickListener: (StatisticItem) -> Unit,
     onCommentClickListener: (StatisticItem) -> Unit,
-    onViewsClickListener: (StatisticItem) -> Unit
+    onViewsClickListener: (StatisticItem) -> Unit,
+    isLiked: Boolean
 ) {
     Row(
         modifier = Modifier
@@ -117,7 +122,8 @@ private fun PostInfo(
 
         val likes = statistics.getItemByType(StatisticType.LIKES)
         IconWithText(
-            Icons.Default.FavoriteBorder,
+            if(isLiked)Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            tint = if(isLiked) Color.Red else LocalContentColor.current,
             text = likes.count.toString(),
             onItemClickListener = {
                 onLikeClickListener(likes)
@@ -130,7 +136,7 @@ private fun List<StatisticItem>.getItemByType(type: StatisticType): StatisticIte
     return this.find { it.type == type } ?: throw IllegalStateException()
 }
 @Composable
-private fun IconWithText(icon: ImageVector, text: String, onItemClickListener:() -> Unit){
+private fun IconWithText(icon: ImageVector, text: String, onItemClickListener:() -> Unit, tint: Color = LocalContentColor.current){
     Row(
         modifier = Modifier.clickable {
             onItemClickListener()
@@ -139,6 +145,7 @@ private fun IconWithText(icon: ImageVector, text: String, onItemClickListener:()
         Icon(
             imageVector = icon,
             contentDescription = null,
+            tint = tint
         )
         Text(text = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraLight)
     }
