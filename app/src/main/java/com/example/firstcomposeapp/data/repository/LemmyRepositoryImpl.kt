@@ -65,4 +65,12 @@ class LemmyRepositoryImpl @Inject constructor(
         dao.deleteById(postId)
     }
 
+    override fun removePost(postId: Int) {
+        _feedPosts.update {posts ->
+            posts.filter {
+                it.id != postId
+            }
+        }
+    }
+
 }

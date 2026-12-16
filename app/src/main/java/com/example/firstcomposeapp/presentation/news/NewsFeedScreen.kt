@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -29,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.firstcomposeapp.domain.entities.FeedPost
 
 @Composable
@@ -38,7 +38,7 @@ fun HomeScreen(
     onCommentsClickListener: (Int) -> Unit,
     snackBarHostState: SnackbarHostState
 ) {
-    val screenState = viewModel.screenState.collectAsState()
+    val screenState = viewModel.screenState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.eventErrorChannel.collect {
@@ -48,18 +48,22 @@ fun HomeScreen(
                 duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) {
-                viewModel.updateList()
+                viewModel.loadNextData()
             }
         }
     }
     when (val currentState = screenState.value) {
-        is NewsFeedScreenState.Posts -> FeedPosts(
-            viewModel = viewModel,
-            paddingValues = paddingValues,
-            posts = currentState.posts,
-            onCommentsClickListener = onCommentsClickListener,
-            currentState.nextDataIsLoading
-        )
+        is NewsFeedScreenState.Posts ->
+            if (currentState.posts.isEmpty())
+                NoPosts()
+            else
+                FeedPosts(
+                    viewModel = viewModel,
+                    paddingValues = paddingValues,
+                    posts = currentState.posts,
+                    onCommentsClickListener = onCommentsClickListener,
+                    currentState.nextDataIsLoading
+                )
 
         NewsFeedScreenState.Initial -> {}
         NewsFeedScreenState.Loading -> {
@@ -76,13 +80,23 @@ fun HomeScreen(
                     duration = SnackbarDuration.Indefinite
                 )
                 if (result == SnackbarResult.ActionPerformed) {
-                    viewModel.updateList()
+                    viewModel.loadNextData()
                 }
             }
         }
     }
 }
 
+@Composable
+fun NoPosts(){
+    Box(
+        modifier = Modifier
+            .fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("No posts yet.", color = Color.Gray)
+    }
+}
 @Composable
 fun FeedPosts(
     viewModel: NewsFeedViewModel,
@@ -101,7 +115,7 @@ fun FeedPosts(
     }
 
     LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) viewModel.updateList()
+        if (shouldLoadMore) viewModel.loadNextData()
     }
     LazyColumn(
         contentPadding = paddingValues,
@@ -129,7 +143,7 @@ fun FeedPosts(
                     }
                 },
                 onDismiss = {
-                    viewModel.delete(feedPost)
+                    viewModel.delete(feedPost.id)
                 },
                 enableDismissFromEndToStart = true,
                 enableDismissFromStartToEnd = false,

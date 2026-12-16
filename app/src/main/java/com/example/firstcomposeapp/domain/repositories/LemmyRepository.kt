@@ -14,4 +14,6 @@ interface LemmyRepository {
     suspend fun addToFavouritePost(post: FeedPost)
 
     suspend fun deleteFromFavouritePost(postId:Int)
+
+    fun removePost(postId: Int)
 }
