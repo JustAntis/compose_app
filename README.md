@@ -2,7 +2,11 @@
 
 A learning Android app that shows a Reddit-style news feed from [Lemmy](https://join-lemmy.org/) (`lemmy.world`), built with Jetpack Compose.
 
-<!-- Screenshots: add images here, e.g. ![Feed](docs/screenshots/feed.png) -->
+## Screenshots
+
+| Feed | Comments | Favourites |
+| --- | --- | --- |
+| ![News feed](docs/screenshots/feed.png) | ![Comments](docs/screenshots/comments.png) | ![Favourites](docs/screenshots/favourites.png) |
 
 ## Features
 
